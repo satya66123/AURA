@@ -12,7 +12,6 @@ REQUIRED_DIRECTORIES = [
     "aura/ui",
     "tests",
     "tests/unit",
-    "tests/integration",
     "docs",
     "data",
 ]

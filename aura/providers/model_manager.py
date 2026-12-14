@@ -21,13 +21,24 @@ class ModelManager:
 
     @staticmethod
     def get_models(provider_name: str) -> list[str]:
-        provider = ProviderFactory.get_provider(provider_name)
+        provider = ProviderFactory.get_provider(
+            provider_name.strip().lower()
+        )
         models = provider.list_models()
 
         if not isinstance(models, list):
             raise TypeError("Provider must return a list of models.")
 
         return models
+
+    @classmethod
+    def validate_model(cls, provider_name: str, model_name: str) -> bool:
+        if not model_name or not model_name.strip():
+            raise ValueError("Model name cannot be empty")
+
+        available_models = cls.get_models(provider_name)
+
+        return model_name in available_models
 
     @classmethod
     def get_default_model(cls, provider_name: str) -> str | None:
@@ -38,17 +49,17 @@ class ModelManager:
         if env_name is None:
             raise ValueError(f"Unsupported provider: {provider_name}")
 
-        configured_model = os.getenv(env_name)
-
-        if not configured_model:
-            return None
-
         available_models = cls.get_models(provider_name)
 
-        if configured_model in available_models:
+        if not available_models:
+            return None
+
+        configured_model = os.getenv(env_name)
+
+        if configured_model and configured_model in available_models:
             return configured_model
 
-        return None
+        return available_models[0]
 
     @classmethod
     def get_model_selection(cls, provider_name: str):
