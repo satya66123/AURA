@@ -1,13 +1,15 @@
 
 import streamlit as st
 
+from aura.ui.chat_page import render_chat_page
+
 
 def configure_page():
     """Configure the AURA application page."""
 
     st.set_page_config(
         page_title="AURA - AI Unified Reasoning Assistant",
-        page_icon="🤖",
+        page_icon="\U0001F916",
         layout="wide"
     )
 
@@ -15,7 +17,7 @@ def configure_page():
 def render_home():
     """Render the AURA home page."""
 
-    st.title("🤖 AURA")
+    st.title("\U0001F916 AURA")
     st.subheader("AI Unified Reasoning Assistant")
 
     st.write(
@@ -46,4 +48,13 @@ def main():
     """Start the AURA application."""
 
     configure_page()
-    render_home()
+
+    page = st.sidebar.radio(
+        "Navigation",
+        ["Home", "Chat"]
+    )
+
+    if page == "Home":
+        render_home()
+    else:
+        render_chat_page()

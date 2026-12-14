@@ -14,7 +14,7 @@ class OllamaProvider:
         self.timeout = timeout
 
     def list_models(self) -> list[str]:
-        """Retrieve available local Ollama models."""
+        """Return unique local generative models, excluding cloud and embedding models."""
 
         response = requests.get(
             f"{self.host}/api/tags",
@@ -24,10 +24,33 @@ class OllamaProvider:
 
         data = response.json()
 
-        return [
-            model["name"]
-            for model in data.get("models", [])
-        ]
+        excluded_keywords = (
+            "cloud",
+            "embed",
+            "embedding",
+        )
+
+        unique_models = {}
+
+        for model in data.get("models", []):
+            model_name = model.get("name", "")
+            model_digest = model.get("digest")
+
+            if not model_name:
+                continue
+
+            normalized_name = model_name.lower()
+
+            if any(keyword in normalized_name for keyword in excluded_keywords):
+                continue
+
+            # Keep only one name for models sharing the same digest.
+            identity = model_digest or normalized_name
+
+            if identity not in unique_models:
+                unique_models[identity] = model_name
+
+        return list(unique_models.values())
 
     def generate(
         self,
