@@ -2,6 +2,7 @@
 import streamlit as st
 
 from aura.ui.chat_page import render_chat_page
+from aura.ui.mcp_management_page import render_mcp_management_page
 
 
 def configure_page():
@@ -32,10 +33,10 @@ def render_home():
     col1, col2 = st.columns(2)
 
     with col1:
-        st.metric("Current Phase", "Phase 0")
+        st.metric("Current Phase", "Phase 4")
 
     with col2:
-        st.metric("Project Status", "Foundation")
+        st.metric("Project Status", "Integration and Demonstration")
 
     st.info(
         "AURA is a learning project designed to "
@@ -51,10 +52,18 @@ def main():
 
     page = st.sidebar.radio(
         "Navigation",
-        ["Home", "Chat"]
+        ["Home", "Chat", "MCP Management"]
     )
 
     if page == "Home":
         render_home()
-    else:
+
+    elif page == "Chat":
         render_chat_page()
+
+    elif page == "MCP Management":
+        render_mcp_management_page()
+
+
+if __name__ == "__main__":
+    main()
