@@ -14,6 +14,11 @@ class Settings:
     debug: bool
     data_dir: Path
 
+    # Embedding model configuration
+    embedding_model: str = "nomic-embed-text:latest"
+    ollama_base_url: str = "http://localhost:11434"
+    embedding_timeout: int = 60
+
 
 def load_settings() -> Settings:
     """Load AURA application configuration."""
@@ -36,6 +41,17 @@ def load_settings() -> Settings:
                 "AURA_DATA_DIR",
                 str(PROJECT_ROOT / "data")
             )
+        ),
+        embedding_model=os.getenv(
+            "AURA_EMBEDDING_MODEL",
+            "nomic-embed-text:latest"
+        ),
+        ollama_base_url=os.getenv(
+            "OLLAMA_BASE_URL",
+            "http://localhost:11434"
+        ),
+        embedding_timeout=int(
+            os.getenv("AURA_EMBEDDING_TIMEOUT", "60")
         )
     )
 
