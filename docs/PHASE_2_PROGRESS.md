@@ -290,3 +290,132 @@ AURA now has foundational agent–MCP integration components, including client a
 Live MCP server discovery and execution remain future integration work.
 
 **Next:** Phase 2.4 – Multi-Step Agent Workflows.
+
+
+## Phase 2.4 – Multi-Step Agent Workflows
+
+**Status: Completed**
+
+### 2.4.1 – Sequential Tool Execution
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/agents/sequential_workflow.py`.
+- Implemented `SequentialToolWorkflow`.
+- Supports ordered execution of multiple selected tools.
+- Collects individual tool results in execution order.
+- Stops execution when a tool fails.
+- Handles empty tool selections.
+
+**Testing:** 8 individual unit tests passed.
+
+### 2.4.2 – Conditional Tool Execution
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/agents/conditional_workflow.py`.
+- Implemented `ToolCondition`.
+- Implemented `ConditionalToolWorkflow`.
+- Supports equals, not-equals, greater-than, less-than, and contains conditions.
+- Evaluates conditions against previous tool results.
+- Executes or skips tools based on condition outcomes.
+- Handles previous tool errors and execution failures.
+
+**Testing:** 14 individual unit tests passed.
+
+### 2.4.3 – Multi-Step Reasoning
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/agents/multi_step_reasoning.py`.
+- Added `ReasoningStep` and `MultiStepPlan` data models.
+- Implemented `MultiStepReasoner`.
+- Generates ordered tool-execution plans using the existing LLMService.
+- Validates tool names and arguments against available tool schemas.
+- Supports empty plans and plan explanations.
+- Rejects invalid JSON, unknown tools, and invalid arguments.
+
+**Testing:** 15 individual unit tests passed.
+
+### 2.4.4 – Agent Conversation History
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/agents/conversation_history.py`.
+- Added `ConversationMessage` data model.
+- Implemented `ConversationHistory`.
+- Supports user, assistant, and tool messages.
+- Maintains message order and unique message IDs.
+- Supports recent-message retrieval.
+- Supports clearing and dictionary serialization.
+
+**Testing:** 15 individual unit tests passed.
+
+**Note:** Conversation history is currently maintained in memory. Persistent JSON storage and automatic LLM prompt integration are not yet implemented.
+
+### Phase 2.4 Final Summary
+
+| Subphase | Component | Status |
+|---|---|---|
+| 2.4.1 | Sequential Tool Execution | Completed |
+| 2.4.2 | Conditional Tool Execution | Completed |
+| 2.4.3 | Multi-Step Reasoning | Completed |
+| 2.4.4 | Agent Conversation History | Completed |
+
+Individual unit tests: 52 passed.
+
+Full regression suite:
+- Command: `python -m pytest tests/unit -v`
+- Result: **376 passed in 11.68 seconds**
+
+---
+
+# Phase 2 – AI Agents & Tool Calling
+
+**Overall Status: Completed**
+
+| Subphase | Name | Status |
+|---|---|---|
+| 2.1 | AI Agent Fundamentals | Completed |
+| 2.2 | LLM Tool Calling | Completed |
+| 2.3 | Agent–MCP Integration | Completed |
+| 2.4 | Multi-Step Agent Workflows | Completed |
+
+### Phase 2 Final Outcome
+
+AURA now contains foundational components for:
+
+- AI agent configuration and lifecycle management.
+- Agent reasoning models and system prompt construction.
+- Tool schema definitions and validation.
+- Normalized tool-selection parsing.
+- Tool result processing.
+- Agent attachment to an MCP client.
+- MCP tool-definition processing.
+- Prompt-based LLM tool selection.
+- Tool execution through an injected runner.
+- Sequential and conditional tool workflows.
+- LLM-generated multi-step execution plans.
+- In-memory agent conversation history.
+
+### Final Regression Result
+
+**376 passed in 11.68 seconds.**
+
+All Phase 2 implementation subphases and their individual unit tests are complete.
+
+### Remaining Integration Limitations
+
+The following capabilities remain future implementation work:
+- Live MCP SDK server connections and dynamic server-side tool discovery.
+- Actual MCP server tool execution through the SDK.
+- Native provider-specific function calling.
+- Automatic passing of previous tool outputs into subsequent workflow arguments.
+- End-to-end execution of LLM-generated multi-step plans.
+- Persistent conversation storage and automatic conversation-history injection into LLM prompts.
+
+**Next Phase:** Phase 3 – RAG & Knowledge Integration.
