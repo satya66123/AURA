@@ -199,3 +199,94 @@ AURA now has foundational components for defining tool schemas, parsing normaliz
 These components establish the foundation for integrating AI agents with MCP tools in Phase 2.3.
 
 **Next:** Phase 2.3 – Agent–MCP Integration.
+
+## Phase 2.3 – Agent–MCP Integration
+
+**Status: Completed**
+
+### 2.3.1 – Connect Agent with MCP Client
+
+**Status:** Completed
+
+**Implementation:**
+- Updated `aura/agents/agent.py`.
+- Added optional MCP client attachment to `AIAgent`.
+- Implemented `connect_mcp_client()`.
+- Implemented `has_mcp_client()` and `get_mcp_client()`.
+- Added MCP initialization and client-type validation.
+- Preserved existing agent configuration and status functionality.
+
+**Testing:**
+- Individual unit tests: 9 passed.
+
+### 2.3.2 – Discover MCP Tools Dynamically
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/agents/mcp_tool_discovery.py`.
+- Added `DiscoveredMCPTool` data model.
+- Implemented `MCPToolDiscovery`.
+- Added validation for tool names, descriptions, schemas, and tool collections.
+- Supports processing multiple supplied tool definitions.
+
+**Testing:**
+- Individual unit tests: 10 passed.
+
+**Note:** The current implementation processes supplied tool definitions. Live discovery through a connected MCP server remains future integration work.
+
+### 2.3.3 – LLM-Driven MCP Tool Selection
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/agents/llm_tool_selector.py`.
+- Integrated the existing `LLMService`.
+- Implemented prompt construction using available tool schemas.
+- Parses normalized JSON responses through `ToolSelectionParser`.
+- Supports single and multiple tool selections.
+- Handles normal text responses and invalid LLM responses.
+
+**Testing:**
+- Individual unit tests: 10 passed.
+
+**Note:** Uses prompt-based tool selection through the existing text-generation API, rather than native provider function calling. Unit tests use a mock LLM service.
+
+### 2.3.4 – Execute Tools and Return Results to LLM
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/agents/mcp_tool_workflow.py`.
+- Implemented `MCPToolWorkflow`.
+- Executes selected tools through an injected tool runner.
+- Processes successful and failed tool results using `ToolResultProcessor`.
+- Builds follow-up prompts containing tool execution results.
+- Sends results to the LLM to generate a final response.
+- Supports multiple tool calls.
+
+**Testing:**
+- Individual unit tests: 10 passed.
+
+**Note:** Tool execution currently uses an injected runner. Actual live MCP SDK tool execution remains future integration work.
+
+### Phase 2.3 Final Summary
+
+| Subphase | Component | Status |
+|---|---|---|
+| 2.3.1 | Connect Agent with MCP Client | Completed |
+| 2.3.2 | Discover MCP Tools Dynamically | Completed |
+| 2.3.3 | LLM-Driven MCP Tool Selection | Completed |
+| 2.3.4 | Execute Tools and Return Results to LLM | Completed |
+
+**Full Regression Testing:**
+- Command: `python -m pytest tests/unit -v`
+- Result: **324 passed in 3.24 seconds**
+
+**Phase 2.3 Outcome:**
+
+AURA now has foundational agent–MCP integration components, including client attachment, tool-definition processing, LLM-driven tool selection, tool execution through an injected runner, and LLM follow-up response generation.
+
+Live MCP server discovery and execution remain future integration work.
+
+**Next:** Phase 2.4 – Multi-Step Agent Workflows.
