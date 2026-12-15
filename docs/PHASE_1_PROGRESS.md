@@ -128,3 +128,41 @@ Result: 39 passed in 2.01s.
 - Live MCP server transport and SDK ClientSession communication remain future implementation work.
 
 Phase 1.2 is complete.
+
+
+## Phase 1.3 – Custom MCP Server Development
+
+**Status: IMPLEMENTATION AND REGRESSION TESTING COMPLETED**
+
+### Components and Test Results
+
+| Component | Implementation | Unit Tests |
+|---|---|---:|
+| 1.3.1 First Custom MCP Server | Created AURA FastMCP server | 10 passed |
+| 1.3.2 MCP Tool Registration | Registered callable MCP tools | 10 passed |
+| 1.3.3 MCP Resource Registration | Implemented resource registry and FastMCP resource registration | 17 passed |
+| 1.3.4 MCP Prompt Registration | Implemented prompt registry and FastMCP prompt registration | 17 passed |
+
+### Regression Testing
+
+Command:
+`python -m pytest tests/unit/test_mcp_server.py tests/unit/test_mcp_tools.py tests/unit/test_mcp_resources.py tests/unit/test_mcp_prompts.py -v`
+
+Result: **54 passed in 3.04 seconds.**
+
+### Implementation Notes
+
+- MCP SDK: 1.30.0
+- Server implementation: FastMCP
+- Tool registration: Implemented
+- Resource registration: Implemented and tested
+- Prompt registration: Implemented and tested
+- Unit testing and regression testing completed.
+- Separate integration tests: Not included, as per project testing approach.
+
+### Remaining Work
+
+- Update project documentation.
+- Commit and push changes to GitHub.
+
+Phase 1.3 implementation and regression testing completed.

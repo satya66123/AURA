@@ -2,3 +2,4 @@ streamlit
 pytest
 requests
 mcp[cli]>=1.28,<2
+pytest-asyncio
