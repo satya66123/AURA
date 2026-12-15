@@ -119,3 +119,83 @@ Phase 2 will be considered complete only after:
 - Changes are committed and pushed to GitHub.
 
 **Next planned work:** Subphase 2.2 – LLM Tool Calling.
+## Phase 2.2 – LLM Tool Calling
+
+**Status: Completed**
+
+### 2.2.1 – Understanding Function Calling
+
+**Status:** Completed
+
+- Studied the concept of LLM function calling.
+- Understood how an LLM can request external tool execution.
+- Established the distinction between normal text responses and tool calls.
+- Reviewed the existing AURA provider architecture to preserve its current text-generation functionality.
+
+### 2.2.2 – Tool Schema Definitions
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/tools/__init__.py`.
+- Created `aura/tools/tool_schema.py`.
+- Implemented the `ToolSchema` data model.
+- Added validation for tool names, descriptions, parameter definitions, and required parameters.
+- Added `to_dict()` serialization for tool schemas.
+
+**Testing:**
+- Individual unit tests: 8 passed.
+- Combined regression suite: 42 passed in 2.35 seconds.
+
+### 2.2.3 – Tool Selection by LLM
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/tools/tool_selection.py`.
+- Implemented the `ToolCall` data model.
+- Implemented the `ToolSelectionResult` data model.
+- Implemented `ToolSelectionParser` to process normalized tool-call responses.
+- Added validation for available tool names and arguments.
+- Supports multiple tool calls and normal text responses without tool calls.
+
+**Testing:**
+- Individual unit tests: 11 passed.
+- Combined regression suite: 53 passed in 2.08 seconds.
+
+**Note:** This implementation provides normalized tool-selection parsing. Actual provider-driven LLM tool selection is planned for Phase 2.3.3.
+
+### 2.2.4 – Tool Result Processing
+
+**Status:** Completed
+
+**Implementation:**
+- Created `aura/tools/tool_result.py`.
+- Implemented the `ToolResult` data model.
+- Implemented `ToolResultProcessor`.
+- Supports normalization of string, dictionary, list, and None results.
+- Handles execution errors and produces normalized error results.
+- Provides dictionary serialization through `to_dict()`.
+
+**Testing:**
+- Individual unit tests: 11 passed.
+- Combined regression suite: 64 passed in 2.34 seconds.
+
+### Phase 2.2 Final Summary
+
+| Subphase | Component | Status |
+|---|---|---|
+| 2.2.1 | Understanding Function Calling | Completed |
+| 2.2.2 | Tool Schema Definitions | Completed |
+| 2.2.3 | Tool Selection by LLM | Completed |
+| 2.2.4 | Tool Result Processing | Completed |
+
+**Final Combined Regression Result:** 64 passed in 2.34 seconds.
+
+**Phase 2.2 Outcome:**
+
+AURA now has foundational components for defining tool schemas, parsing normalized tool-selection responses, and processing tool execution results.
+
+These components establish the foundation for integrating AI agents with MCP tools in Phase 2.3.
+
+**Next:** Phase 2.3 – Agent–MCP Integration.
