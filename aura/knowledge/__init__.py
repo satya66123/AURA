@@ -23,6 +23,21 @@ from aura.knowledge.embedding_model_manager import EmbeddingModelManager
 from aura.knowledge.vector_search import SearchResult, VectorSearch
 from aura.knowledge.metadata_filter import MetadataFilter
 from aura.knowledge.retrieval_ranker import RetrievalRanker
+from aura.knowledge.query_processor import ProcessedQuery, QueryProcessor
+from aura.knowledge.context_builder import (
+    BuiltContext,
+    ContextBuilder,
+    ContextSource
+)
+from aura.knowledge.rag_response_generator import (
+    RAGResponse,
+    RAGResponseGenerator,
+)
+from aura.knowledge.source_attributor import (
+    AttributedResponse,
+    AttributedSource,
+    SourceAttributor,
+)
 
 __all__ = [
     "DocumentUpload",
@@ -40,5 +55,15 @@ __all__ = [
     "SearchResult",
     "VectorSearch",
     "MetadataFilter",
-    "RetrievalRanker"
+    "RetrievalRanker",
+    "ProcessedQuery",
+    "QueryProcessor",
+    "BuiltContext",
+    "ContextBuilder",
+    "ContextSource",
+    "RAGResponse",
+    "RAGResponseGenerator",
+    "AttributedResponse",
+    "AttributedSource",
+    "SourceAttributor",
 ]
