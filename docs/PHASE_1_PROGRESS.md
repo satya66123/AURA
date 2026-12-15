@@ -166,3 +166,39 @@ Result: **54 passed in 3.04 seconds.**
 - Commit and push changes to GitHub.
 
 Phase 1.3 implementation and regression testing completed.
+
+
+
+## Phase 1.4 – MCP Tool Integration
+
+**Status: Completed**
+
+### 1.4.1 – Discover Available MCP Tools
+- Implemented MCP tool discovery using MCP ClientSession.
+- Connected to the custom AURA MCP server through stdio.
+- Successfully discovered add_numbers and greet_user.
+- Unit tests passed.
+
+### 1.4.2 – Retrieve Tool Descriptions and Schemas
+- Retrieved tool descriptions and input schemas.
+- Extracted required parameters and parameter types.
+- Verified live schema retrieval.
+- Unit tests passed.
+
+### 1.4.3 – Execute MCP Tools
+- Implemented MCPToolExecutor.
+- Executed tools through the MCP client.
+- Verified add_numbers and greet_user using the live server.
+- Unit tests passed.
+
+### 1.4.4 – Display Tool Execution Results
+- Implemented MCPToolResultFormatter.
+- Displayed tool names, arguments, execution status and output.
+- Verified successful live tool-result formatting.
+- Unit tests passed.
+
+### Phase 1.4 Regression Testing
+- Total tests: 76
+- Result: 76 passed
+- Execution time: 2.95 seconds
+- Status: Successful

@@ -108,4 +108,7 @@ mcp = mcp_server.get_server()
 
 
 if __name__ == "__main__":
+    from aura.mcp.tools import register_default_tools
+
+    register_default_tools(mcp_server)
     mcp_server.run()
