@@ -6,6 +6,7 @@ from aura.tools.tool_selection import (
     ToolCall,
     ToolSelectionResult,
 )
+from aura.mcp.execution import MCPToolExecutionResult
 
 
 class MockToolRunner:
@@ -166,3 +167,140 @@ def test_run_complete_workflow(workflow, tool_runner):
 def test_reject_invalid_tool_runner():
     with pytest.raises(TypeError):
         MCPToolWorkflow("invalid")
+
+
+
+import asyncio
+
+from unittest.mock import AsyncMock
+
+from aura.mcp.execution import MCPToolExecutionResult
+
+
+def test_execute_mcp_tool_successfully():
+    executor = AsyncMock()
+    executor.execute_tool.return_value = MCPToolExecutionResult(
+        tool_name="add_numbers",
+        arguments={"a": 10, "b": 20},
+        content=("30",),
+        is_error=False,
+    )
+
+    workflow = MCPToolWorkflow(lambda name, args: None)
+
+    selection = ToolSelectionResult(
+        tool_calls=(
+            ToolCall("add_numbers", {"a": 10, "b": 20}),
+        )
+    )
+
+    results = asyncio.run(
+        workflow.execute_mcp_tools(selection, executor)
+    )
+
+    assert len(results) == 1
+    assert results[0].tool_name == "add_numbers"
+    assert results[0].content == "30"
+    assert results[0].is_error is False
+
+    executor.execute_tool.assert_awaited_once_with(
+        "add_numbers",
+        {"a": 10, "b": 20},
+    )
+
+
+def test_execute_mcp_tool_error_result():
+    executor = AsyncMock()
+    executor.execute_tool.return_value = MCPToolExecutionResult(
+        tool_name="add_numbers",
+        arguments={"a": 10, "b": 20},
+        content=("Invalid input",),
+        is_error=True,
+    )
+
+    workflow = MCPToolWorkflow(lambda name, args: None)
+
+    selection = ToolSelectionResult(
+        tool_calls=(
+            ToolCall("add_numbers", {"a": 10, "b": 20}),
+        )
+    )
+
+    results = asyncio.run(
+        workflow.execute_mcp_tools(selection, executor)
+    )
+
+    assert results[0].content == "Invalid input"
+    assert results[0].is_error is True
+
+
+def test_execute_mcp_tool_handles_execution_exception():
+    executor = AsyncMock()
+    executor.execute_tool.side_effect = RuntimeError(
+        "MCP connection failed."
+    )
+
+    workflow = MCPToolWorkflow(lambda name, args: None)
+
+    selection = ToolSelectionResult(
+        tool_calls=(
+            ToolCall("add_numbers", {"a": 10, "b": 20}),
+        )
+    )
+
+    results = asyncio.run(
+        workflow.execute_mcp_tools(selection, executor)
+    )
+
+    assert results[0].is_error is True
+    assert results[0].content == "MCP connection failed."
+
+
+def test_execute_mcp_tools_rejects_invalid_executor():
+    workflow = MCPToolWorkflow(lambda name, args: None)
+
+    selection = ToolSelectionResult(tool_calls=())
+
+    with pytest.raises(TypeError, match="MCP executor"):
+        asyncio.run(
+            workflow.execute_mcp_tools(selection, None)
+        )
+
+
+
+from aura.tools.tool_result import ToolResultProcessor
+
+
+def test_process_multiple_mcp_content_blocks():
+    result = MCPToolExecutionResult(
+        tool_name="example_tool",
+        arguments={},
+        content=("First result", "Second result"),
+        is_error=False,
+    )
+
+    processed = ToolResultProcessor.process_mcp_result(result)
+
+    assert processed.tool_name == "example_tool"
+    assert processed.content == "First result\nSecond result"
+    assert processed.is_error is False
+
+
+def test_process_mcp_error_result():
+    result = MCPToolExecutionResult(
+        tool_name="failing_tool",
+        arguments={},
+        content=("Invalid input",),
+        is_error=True,
+    )
+
+    processed = ToolResultProcessor.process_mcp_result(result)
+
+    assert processed.is_error is True
+    assert processed.content == "Invalid input"
+
+
+def test_process_mcp_result_rejects_invalid_input():
+    with pytest.raises(TypeError, match="MCPToolExecutionResult"):
+        ToolResultProcessor.process_mcp_result("invalid")
+

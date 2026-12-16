@@ -13,6 +13,22 @@ class MCPToolExecutionResult:
     content: tuple[str, ...]
     is_error: bool
 
+    def __post_init__(self):
+        if not isinstance(self.tool_name, str) or not self.tool_name.strip():
+            raise ValueError("Tool name cannot be empty.")
+
+        if not isinstance(self.arguments, dict):
+            raise TypeError("Tool arguments must be a dictionary.")
+
+        if not isinstance(self.content, tuple):
+            raise TypeError("Tool content must be a tuple.")
+
+        if not all(isinstance(item, str) for item in self.content):
+            raise TypeError("Every content item must be a string.")
+
+        if not isinstance(self.is_error, bool):
+            raise TypeError("is_error must be a boolean.")
+
 
 class MCPToolExecutor:
     def __init__(self, server_parameters: StdioServerParameters):
@@ -41,7 +57,7 @@ class MCPToolExecutor:
         tool_name: str,
         arguments: dict[str, Any],
     ) -> MCPToolExecutionResult:
-        if not tool_name or not tool_name.strip():
+        if not isinstance(tool_name, str) or not tool_name.strip():
             raise ValueError("Tool name cannot be empty.")
 
         if not isinstance(arguments, dict):

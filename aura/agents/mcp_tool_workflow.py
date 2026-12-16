@@ -4,7 +4,10 @@ from typing import Any, Callable
 from aura.providers.llm_service import LLMService
 from aura.tools.tool_result import ToolResult, ToolResultProcessor
 from aura.tools.tool_selection import ToolSelectionResult
-
+from aura.mcp.execution import (
+    MCPToolExecutionResult,
+    MCPToolExecutor,
+)
 
 class MCPToolWorkflow:
     """Executes selected tools and returns their results to an LLM."""
@@ -51,6 +54,62 @@ class MCPToolWorkflow:
             results.append(result)
 
         return tuple(results)
+
+
+    @staticmethod
+    async def execute_mcp_tools(
+            selection: ToolSelectionResult,
+        executor: MCPToolExecutor,
+    ) -> tuple[ToolResult, ...]:
+        """Execute selected tools through the asynchronous MCP executor."""
+
+        if not isinstance(selection, ToolSelectionResult):
+            raise TypeError("Expected a ToolSelectionResult.")
+
+        if not callable(getattr(executor, "execute_tool", None)):
+            raise TypeError("MCP executor must provide execute_tool.")
+
+        results = []
+
+        for tool_call in selection.tool_calls:
+            try:
+                execution_result = await executor.execute_tool(
+                    tool_call.name,
+                    tool_call.arguments,
+                )
+
+                if not isinstance(
+                    execution_result,
+                    MCPToolExecutionResult,
+                ):
+                    raise TypeError(
+                        "MCP executor returned an invalid execution result."
+                    )
+
+                content = "\n".join(execution_result.content)
+
+                if execution_result.is_error:
+                    result = ToolResult(
+                        tool_name=tool_call.name,
+                        content=content or "MCP tool execution failed.",
+                        is_error=True,
+                    )
+                else:
+                    result = ToolResultProcessor.process(
+                        tool_name=tool_call.name,
+                        result=content,
+                    )
+
+            except Exception as exc:
+                result = ToolResultProcessor.process(
+                    tool_name=tool_call.name,
+                    error=exc,
+                )
+
+            results.append(result)
+
+        return tuple(results)
+
 
     @staticmethod
     def build_followup_prompt(

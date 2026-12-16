@@ -1,3 +1,4 @@
+
 import json
 from dataclasses import dataclass
 from typing import Any
@@ -10,7 +11,7 @@ class ToolResult:
     is_error: bool = False
 
     def __post_init__(self):
-        if not self.tool_name or not self.tool_name.strip():
+        if not isinstance(self.tool_name, str) or not self.tool_name.strip():
             raise ValueError("Tool name cannot be empty.")
 
         if not isinstance(self.content, str):
@@ -36,7 +37,7 @@ class ToolResultProcessor:
         error: Exception | str | None = None,
     ) -> ToolResult:
 
-        if not tool_name or not tool_name.strip():
+        if not isinstance(tool_name, str) or not tool_name.strip():
             raise ValueError("Tool name cannot be empty.")
 
         if error is not None:
@@ -65,3 +66,20 @@ class ToolResultProcessor:
             content=content,
             is_error=False,
         )
+
+    @staticmethod
+    def process_mcp_result(result: Any) -> ToolResult:
+        from aura.mcp.execution import MCPToolExecutionResult
+
+        if not isinstance(result, MCPToolExecutionResult):
+            raise TypeError("Expected an MCPToolExecutionResult.")
+
+        content = "\n".join(result.content)
+
+        return ToolResult(
+            tool_name=result.tool_name,
+            content=content,
+            is_error=result.is_error,
+        )
+
+

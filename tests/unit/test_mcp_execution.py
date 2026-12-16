@@ -106,3 +106,73 @@ def test_execution_result_is_immutable():
 
     with pytest.raises(AttributeError):
         result.tool_name = "changed"
+
+
+
+from aura.tools.tool_result import ToolResultProcessor
+
+
+def test_process_multiple_mcp_content_blocks():
+    result = MCPToolExecutionResult(
+        tool_name="example_tool",
+        arguments={},
+        content=("First result", "Second result"),
+        is_error=False,
+    )
+
+    processed = ToolResultProcessor.process_mcp_result(result)
+
+    assert processed.tool_name == "example_tool"
+    assert processed.content == "First result\nSecond result"
+    assert processed.is_error is False
+
+
+def test_process_mcp_error_result():
+    result = MCPToolExecutionResult(
+        tool_name="failing_tool",
+        arguments={},
+        content=("Invalid input",),
+        is_error=True,
+    )
+
+    processed = ToolResultProcessor.process_mcp_result(result)
+
+    assert processed.is_error is True
+    assert processed.content == "Invalid input"
+
+
+def test_process_mcp_result_rejects_invalid_input():
+    with pytest.raises(TypeError, match="MCPToolExecutionResult"):
+        ToolResultProcessor.process_mcp_result("invalid")
+
+
+
+def test_execution_result_rejects_invalid_content():
+    with pytest.raises(TypeError, match="content must be a tuple"):
+        MCPToolExecutionResult(
+            tool_name="add_numbers",
+            arguments={},
+            content="30",
+            is_error=False,
+        )
+
+
+def test_execution_result_rejects_invalid_error_flag():
+    with pytest.raises(TypeError, match="is_error must be a boolean"):
+        MCPToolExecutionResult(
+            tool_name="add_numbers",
+            arguments={},
+            content=("30",),
+            is_error="false",
+        )
+
+
+def test_execution_result_rejects_non_string_content_item():
+    with pytest.raises(TypeError, match="Every content item"):
+        MCPToolExecutionResult(
+            tool_name="add_numbers",
+            arguments={},
+            content=(30,),
+            is_error=False,
+        )
+
