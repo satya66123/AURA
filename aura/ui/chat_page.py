@@ -335,12 +335,11 @@ def render_chat_messages():
             st.markdown(message["content"])
 
 
+
 def render_provider_model_selection():
     """Render AI provider and model selection."""
 
-    provider_names = list(
-        ProviderFactory.PROVIDERS.keys()
-    )
+    provider_names = list(ProviderFactory.PROVIDERS.keys())
 
     if not provider_names:
         st.error("No AI providers are configured.")
@@ -352,24 +351,30 @@ def render_provider_model_selection():
     )
 
     try:
-        models = ModelManager.get_models(selected_provider)
+        selection = ModelManager.get_model_selection(selected_provider)
+
+        models = selection["models"]
+        default_model = selection["default_model"]
+        default_index = selection["default_index"]
 
         if not models:
             st.warning("No models are currently available.")
             return selected_provider, None
 
-        default_model = ModelManager.get_default_model(
-            selected_provider
-        )
-
-        if default_model is None:
+        if default_model not in models:
             st.warning(
                 f"The configured default model for "
                 f"{selected_provider} was not found "
                 "in the available models."
             )
             default_index = 0
-        else:
+
+        elif (
+            not isinstance(default_index, int)
+            or isinstance(default_index, bool)
+            or default_index < 0
+            or default_index >= len(models)
+        ):
             default_index = models.index(default_model)
 
         selected_model = st.selectbox(
@@ -384,6 +389,7 @@ def render_provider_model_selection():
     except Exception as error:
         st.error(f"Unable to retrieve models: {error}")
         return selected_provider, None
+
 
 
 def delete_conversation(conversation_id):
