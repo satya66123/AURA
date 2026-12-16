@@ -5,6 +5,7 @@ from typing import Any
 
 from aura.providers.llm_service import LLMService
 from aura.tools.tool_schema import ToolSchema
+from aura.agents.conversation_history import ConversationHistory
 
 
 @dataclass(frozen=True)
@@ -44,9 +45,11 @@ class MultiStepReasoner:
 
     @staticmethod
     def build_prompt(
-        user_request: str,
-        available_tools: list[ToolSchema],
-    ) -> str:
+                user_request: str,
+                available_tools: list[ToolSchema],
+                conversation_history: ConversationHistory | None = None,
+                history_limit: int = 10,
+        ) -> str:
         if not user_request or not user_request.strip():
             raise ValueError("User request cannot be empty.")
 
@@ -58,6 +61,26 @@ class MultiStepReasoner:
 
         definitions = [tool.to_dict() for tool in available_tools]
 
+        if not isinstance(history_limit, int) or isinstance(history_limit, bool) or history_limit < 0:
+            raise ValueError("History limit must be a non-negative integer.")
+
+        if conversation_history is not None:
+            if not isinstance(conversation_history, ConversationHistory):
+                raise TypeError("Expected a ConversationHistory instance.")
+
+            recent_messages = conversation_history.get_recent_messages(history_limit)
+
+            conversation_context = (
+                "\n".join(
+                    f"{message.role.capitalize()}: {message.content}"
+                    for message in recent_messages
+                )
+                if recent_messages
+                else "No previous conversation messages."
+            )
+        else:
+            conversation_context = "No previous conversation messages."
+
         return f"""
 You are AURA, an AI assistant that plans multi-step tool workflows.
 
@@ -66,6 +89,9 @@ User request:
 
 Available tools:
 {json.dumps(definitions, indent=2, ensure_ascii=False)}
+
+Previous conversation:
+{conversation_context}
 
 Instructions:
 1. Break the request into an ordered sequence of tool calls.
@@ -166,14 +192,21 @@ Instructions:
         )
 
     def create_plan(
-        self,
-        provider_name: str,
-        model_name: str,
-        user_request: str,
-        available_tools: list[ToolSchema],
-    ) -> MultiStepPlan:
+                self,
+                provider_name: str,
+                model_name: str,
+                user_request: str,
+                available_tools: list[ToolSchema],
+                conversation_history: ConversationHistory | None = None,
+                history_limit: int = 10,
+        ) -> MultiStepPlan:
 
-        prompt = self.build_prompt(user_request, available_tools)
+        prompt = self.build_prompt(
+            user_request,
+            available_tools,
+            conversation_history,
+            history_limit,
+        )
 
         response = self.llm_service.generate_response(
             provider_name,

@@ -1,4 +1,4 @@
-
+import json
 from dataclasses import dataclass
 
 from aura.mcp.client import MCPClient
@@ -8,6 +8,19 @@ from aura.knowledge.query_processor import QueryProcessor
 from aura.knowledge.retrieval_ranker import RetrievalRanker
 from aura.agents.reasoning import AgentReasoner, AgentDecision, ReasoningRequest
 from aura.agents.conversation_history import ConversationHistory
+from aura.agents.sequential_workflow import SequentialToolWorkflow
+from aura.agents.conditional_workflow import (
+    ConditionalToolWorkflow,
+    ToolCondition,
+)
+from aura.tools.tool_result import ToolResult
+from aura.agents.multi_step_reasoning import (
+    MultiStepReasoner,
+)
+from aura.agents.multi_step_workflow import (
+    MultiStepToolWorkflow,
+)
+from aura.tools.tool_schema import ToolSchema
 
 
 @dataclass(frozen=True)
@@ -39,13 +52,20 @@ class AIAgent:
         retrieval_ranker: RetrievalRanker | None = None,
         context_builder: ContextBuilder | None = None,
         reasoner: AgentReasoner | None = None,
+        sequential_workflow: SequentialToolWorkflow | None = None,
+        conditional_workflow: ConditionalToolWorkflow | None = None,
+        multi_step_reasoner: MultiStepReasoner | None = None,
+        multi_step_workflow: MultiStepToolWorkflow | None = None,
     ):
         self.config = config
         self.mcp_client = mcp_client
-
+        self.sequential_workflow = sequential_workflow
+        self.conditional_workflow = conditional_workflow
         self.tool_selector = tool_selector
         self.tool_workflow = tool_workflow
         self.tool_executor = tool_executor
+        self.multi_step_reasoner = multi_step_reasoner
+        self.multi_step_workflow = multi_step_workflow
 
         self.query_processor = query_processor
         self.retrieval_ranker = retrieval_ranker
@@ -70,6 +90,102 @@ class AIAgent:
 
         self.mcp_client = mcp_client
         return self.mcp_client
+
+
+    async def execute_multi_step_request(
+        self,
+        provider_name: str,
+        model_name: str,
+        user_request: str,
+        available_tools: list[ToolSchema],
+        conversation_history: ConversationHistory | None = None,
+        history_limit: int = 10,
+    ) -> dict:
+        """Generate and execute a conversation-aware multi-step MCP workflow."""
+
+        if not provider_name or not provider_name.strip():
+            raise ValueError("Provider name cannot be empty.")
+
+        if not model_name or not model_name.strip():
+            raise ValueError("Model name cannot be empty.")
+
+        if not user_request or not user_request.strip():
+            raise ValueError("User request cannot be empty.")
+
+        if not isinstance(available_tools, list):
+            raise TypeError("Available tools must be a list.")
+
+        if not all(
+            isinstance(tool, ToolSchema) for tool in available_tools
+        ):
+            raise TypeError("Every available tool must be a ToolSchema.")
+
+        if conversation_history is not None:
+            if not isinstance(conversation_history, ConversationHistory):
+                raise TypeError("Expected a ConversationHistory instance.")
+
+            if (
+                not isinstance(history_limit, int)
+                or isinstance(history_limit, bool)
+                or history_limit < 0
+            ):
+                raise ValueError(
+                    "History limit must be a non-negative integer."
+                )
+
+        if self.multi_step_reasoner is None:
+            raise RuntimeError("No multi-step reasoner is configured.")
+
+        if self.multi_step_workflow is None:
+            raise RuntimeError("No multi-step workflow is configured.")
+
+        if self.tool_executor is None:
+            raise RuntimeError("No MCP tool executor is configured.")
+
+        # Generate the plan using previous conversation history.
+        plan = self.multi_step_reasoner.create_plan(
+            provider_name=provider_name,
+            model_name=model_name,
+            user_request=user_request,
+            available_tools=available_tools,
+            conversation_history=conversation_history,
+            history_limit=history_limit,
+        )
+
+        # Record the current request after planning.
+        if conversation_history is not None:
+            conversation_history.add_user_message(user_request)
+
+        # Step 3: Execute the plan and collect structured results.
+        workflow_result = (
+            await self.multi_step_workflow.execute_with_summary(
+                plan=plan,
+                executor=self.tool_executor,
+            )
+        )
+
+        # Step 4: Record individual tool execution results.
+        if conversation_history is not None:
+            for result in workflow_result.results:
+                conversation_history.add_tool_message(
+                    json.dumps(result.to_dict(), ensure_ascii=False)
+                )
+
+            # Step 5: Record AURA's final workflow summary.
+            conversation_history.add_assistant_message(
+                json.dumps(
+                    workflow_result.to_dict(),
+                    ensure_ascii=False,
+                )
+            )
+
+        # Step 6: Return the plan and execution summary.
+        return {
+            "plan": plan,
+            "workflow_result": workflow_result,
+        }
+
+
 
     def has_mcp_client(self) -> bool:
         return (
@@ -227,6 +343,95 @@ class AIAgent:
             "final_response": final_response,
         }
 
+
+    def execute_sequential_request(
+        self,
+        provider_name: str,
+        model_name: str,
+        user_request: str,
+        available_tools: list,
+    ) -> dict:
+        """Select and execute multiple tools sequentially."""
+
+        if not provider_name or not provider_name.strip():
+            raise ValueError("Provider name cannot be empty.")
+
+        if not model_name or not model_name.strip():
+            raise ValueError("Model name cannot be empty.")
+
+        if not user_request or not user_request.strip():
+            raise ValueError("User request cannot be empty.")
+
+        if not isinstance(available_tools, list):
+            raise TypeError("Available tools must be a list.")
+
+        if self.tool_selector is None:
+            raise RuntimeError("No LLM tool selector is configured.")
+
+        if self.sequential_workflow is None:
+            raise RuntimeError(
+                "No sequential tool workflow is configured."
+            )
+
+        selection = self.tool_selector.select_tool(
+            provider_name,
+            model_name,
+            user_request,
+            available_tools,
+        )
+
+        if not isinstance(selection, ToolSelectionResult):
+            raise TypeError(
+                "Tool selector returned an invalid selection result."
+            )
+
+        if not selection.has_tool_calls:
+            return {
+                "tool_results": (),
+                "final_response": selection.content or "",
+            }
+
+        results = self.sequential_workflow.execute(selection)
+
+        return {
+            "tool_results": results,
+            "final_response": selection.content or "",
+        }
+
+    def execute_conditional_request(
+        self,
+        tool_name: str,
+        arguments: dict,
+        condition: ToolCondition,
+        previous_result: ToolResult,
+    ) -> ToolResult | None:
+        """Execute a tool when the previous result satisfies a condition."""
+
+        if not tool_name or not tool_name.strip():
+            raise ValueError("Tool name cannot be empty.")
+
+        if not isinstance(arguments, dict):
+            raise TypeError("Tool arguments must be a dictionary.")
+
+        if not isinstance(condition, ToolCondition):
+            raise TypeError("Expected a ToolCondition.")
+
+        if not isinstance(previous_result, ToolResult):
+            raise TypeError("Expected a ToolResult.")
+
+        if self.conditional_workflow is None:
+            raise RuntimeError(
+                "No conditional tool workflow is configured."
+            )
+
+        return self.conditional_workflow.execute(
+            tool_name=tool_name,
+            arguments=arguments,
+            condition=condition,
+            previous_result=previous_result,
+        )
+
+
     def get_status(self) -> dict:
         return {
             "name": self.name,
@@ -239,6 +444,18 @@ class AIAgent:
                 and self.context_builder is not None
             ),
             "reasoning_configured": self.reasoner is not None,
+            "sequential_workflow_configured": (
+                    self.sequential_workflow is not None
+            ),
+            "conditional_workflow_configured": (
+                    self.conditional_workflow is not None
+            ),
+            "multi_step_reasoner_configured": (
+                    self.multi_step_reasoner is not None
+            ),
+            "multi_step_workflow_configured": (
+                    self.multi_step_workflow is not None
+            ),
         }
 
 
