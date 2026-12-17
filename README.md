@@ -1,6 +1,10 @@
 # AURA – AI Unified Reasoning Assistant
 
 <p align="center">
+  <img src="docs/screenshots/aurapic.png" alt="AURA v1.0 - AI Unified Reasoning Assistant" width="100%">
+</p>
+
+<p align="center">
   <strong>An MCP-Powered Agentic AI Learning and Demonstration Platform</strong>
 </p>
 
