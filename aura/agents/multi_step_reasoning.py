@@ -114,17 +114,33 @@ Instructions:
 
     @staticmethod
     def parse_plan(
-        response: str,
-        available_tools: list[ToolSchema],
+            response: str,
+            available_tools: list[ToolSchema],
     ) -> MultiStepPlan:
         if not isinstance(response, str):
             raise TypeError("LLM response must be a string.")
 
+        if not response.strip():
+            raise ValueError("LLM response cannot be empty.")
+
         if not isinstance(available_tools, list):
             raise TypeError("Available tools must be a list.")
 
+        normalized_response = response.strip()
+
+        # Remove Markdown JSON code fences when present.
+        if normalized_response.startswith("```"):
+            lines = normalized_response.splitlines()
+
+            lines = lines[1:]
+
+            if lines and lines[-1].strip() == "```":
+                lines = lines[:-1]
+
+            normalized_response = "\n".join(lines).strip()
+
         try:
-            data = json.loads(response)
+            data = json.loads(normalized_response)
         except json.JSONDecodeError as exc:
             raise ValueError("LLM returned invalid JSON.") from exc
 
@@ -213,5 +229,11 @@ Instructions:
             model_name,
             prompt,
         )
+
+        print("\n=== RAW LLM RESPONSE ===")
+        print(repr(response))
+        print("=== END RAW LLM RESPONSE ===\n")
+
+
 
         return self.parse_plan(response, available_tools)

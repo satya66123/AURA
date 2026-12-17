@@ -5,11 +5,11 @@ from aura.providers.provider_factory import ProviderFactory
 class LLMService:
     """Handles prompt submission and response generation."""
 
+    @staticmethod
     def generate_response(
-        self,
-        provider_name: str,
-        model_name: str,
-        prompt: str
+            provider_name: str,
+            model_name: str,
+            prompt: str
     ) -> str:
         """Generate a response using the selected provider and model."""
 
