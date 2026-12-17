@@ -1,0 +1,90 @@
+AURA – AI Unified Reasoning Assistant
+Project Notes | Demo & Learning Project
+Repository: https://github.com/satya66123/AURA
+
+Project purpose: demo/learning project; not production-ready.
+
+1. Project Overview
+-------------------
+• AURA (AI Unified Reasoning Assistant) is a demo and learning project for exploring how large language models, Model Context Protocol (MCP), tool calling, agent workflows, and retrieval-augmented generation (RAG) can work together in one application.
+• It is implemented primarily in Python with a Streamlit interface. The project is intended to demonstrate concepts and working workflows; it is not positioned as a production-ready platform.
+
+2. Project Objectives
+---------------------
+• Bring multiple AI providers and models behind a common application interface.
+• Learn and demonstrate MCP clients, servers, capabilities, tool discovery, and tool execution.
+• Build foundational AI-agent reasoning and tool-selection workflows.
+• Ingest documents, create embeddings, store vectors, retrieve relevant context, and generate RAG responses.
+• Integrate the capabilities into a unified assistant demonstration with tests and documentation.
+
+3. Technology Stack
+-------------------
+• Language/runtime: Python 3.11.4.
+• UI: Streamlit.
+• AI providers: Ollama, OpenAI, Anthropic, and Gemini.
+• Local chat model default: qwen2.5:1.5b.
+• Embedding model: nomic-embed-text:latest.
+• MCP: MCP Python SDK (1.30.0) and FastMCP; STDIO transport used in the live MCP tool demonstration.
+• RAG and document processing: ChromaDB, pypdf, text chunking, and Ollama embeddings.
+• Testing and project tools: Pytest, unittest.mock, JSON-based persistence, Git, and GitHub.
+
+4. High-Level Architecture
+--------------------------
+• User → Streamlit UI → application services → AI provider / agent workflow → MCP tools and RAG retrieval → formatted response.
+• The MCP server exposes capabilities such as tools, resources, and prompts. The MCP client connects to a server, discovers tools and schemas, and executes selected tools.
+• The RAG pipeline processes documents, creates chunks and embeddings, stores vectors in ChromaDB, retrieves relevant context, and supplies that context to the existing LLM service.
+
+5. Development Roadmap
+----------------------
+• The roadmap is organized into exactly five phases, with four subphases per phase and four planned components per subphase (80 planned components in total).
+• Phase 0 – General Foundation: project setup, configuration, provider integration, and basic LLM interaction. Completed.
+• Phase 1 – MCP Fundamentals & Integration: MCP concepts, client development, custom MCP server, and MCP tool integration. Completed.
+• Phase 2 – AI Agents & Tool Calling: agent fundamentals, tool schemas and selection, agent–MCP integration, and multi-step workflows. Completed.
+• Phase 3 – RAG & Knowledge Integration: knowledge ingestion, text processing and embeddings, vector storage and retrieval, and RAG pipeline integration. Completed.
+• Phase 4 – AURA Integration & Demonstration: unified assistant UI, agentic workflow integration, testing and evaluation, and final demonstration/documentation. Completed.
+
+6. Key Implemented Capabilities
+-------------------------------
+• Multi-provider LLM access through a common provider abstraction, with provider/model selection.
+• MCP client and custom FastMCP server foundations, capability registration, tool discovery, schema retrieval, execution, and result formatting.
+• Agent foundations for reasoning requests, decisions, instructions, lifecycle, tool schema parsing, tool selection, and tool-result processing.
+• Sequential, conditional, and multi-step workflow building blocks, plus conversation-history structures.
+• Document ingestion and extraction, text cleaning and chunking, embedding generation, ChromaDB vector storage, similarity retrieval, metadata filtering, ranking, context construction, and RAG response generation with source attribution.
+• Streamlit demonstrations for chat, provider/model selection, conversation handling, and MCP management.
+
+7. Demonstration Highlights
+---------------------------
+• Live MCP STDIO demonstration discovered and executed add_numbers and greet_user.
+• Example tool results: add_numbers(10, 20) returned 30.0; greet_user("AURA") returned "Hello, AURA! Welcome to AURA."
+• The integrated workflow demonstration reported two planned steps, two completed steps, two successful steps, zero failed steps, and zero skipped steps.
+• RAG demonstration used project documentation as source material and showed ingestion, chunking, embedding, retrieval, context construction, response generation, and source attribution.
+
+8. Testing & Validation
+-----------------------
+• Latest recorded full-project regression run: 779 passed in 30.81 seconds (17 December 2026).
+• This is the latest recorded test result; it should not be interpreted as a fresh test run performed while creating these notes.
+• Earlier phase milestones include 376 passing tests at the completion of Phase 2 and 585 passing tests at the Phase 3 milestone.
+• Tests cover unit-level behavior and selected integration workflows. External provider calls may depend on API credentials, model availability, local services, and account credits.
+
+9. Known Limitations & Scope
+----------------------------
+• AURA is a demo/learning project, not production-ready.
+• The MCP management UI includes state-oriented controls; it does not fully launch and terminate live transports from every UI control.
+• Some agent workflow components use injected runners or supplied tool definitions rather than automatically performing live MCP discovery and execution end to end.
+• Tool selection is prompt-based in the documented workflow; it is not equivalent to native function calling across every provider.
+• Agent conversation history has in-memory foundations in the earlier workflow phase; persistent JSON conversation handling is implemented in the unified application UI.
+• The backend agent and RAG capabilities are not fully unified into every Streamlit chat interaction.
+• RAG source attribution identifies retrieved source material but does not independently fact-check every generated statement.
+• OpenAI live generation was previously blocked by unavailable API credits; authentication and model discovery had been verified.
+
+10. Run the Application
+-----------------------
+• From the AURA repository root on Windows PowerShell, activate the virtual environment if desired, then run:
+  .\.venv\Scripts\python.exe -m streamlit run app.py
+• Open the local Streamlit address shown in the terminal (commonly http://localhost:8501).
+
+11. Repository & Project Status
+-------------------------------
+• GitHub repository: https://github.com/satya66123/AURA
+• Phase 0 through Phase 4 are recorded as completed. The project includes implementation notes, tests, demonstration workflows, and documentation.
+• Do not treat future roadmap ideas or known limitations as already implemented features.
