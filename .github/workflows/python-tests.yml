@@ -5,24 +5,26 @@ on:
   push:
     branches:
       - main
-
+      - develop
 
   pull_request:
     branches:
       - main
-
+      - develop
 
   workflow_dispatch:
 
 jobs:
   test:
     name: Run PyTest Suite
-
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
 
       - name: Set Up Python
         uses: actions/setup-python@v5
